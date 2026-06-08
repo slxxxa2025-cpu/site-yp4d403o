@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>المبرمج المجهول | Anonymous Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #00ff41;
+            direction: rtl;
+            overflow-x: hidden;
+        }
+
+        /* شريط التنقل */
+        .navbar {
+            background: #000000dd;
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #00ff41;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00ff41, #00cc33);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 8px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #00ff41;
+            color: #000;
+            box-shadow: 0 0 15px #00ff41;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* بطاقات */
+        .card {
+            background: #0a0f0a;
+            border: 1px solid #00ff4133;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            border-color: #00ff41;
+            box-shadow: 0 0 20px #00ff4122;
+        }
+
+        .card h3 {
+            color: #00ff41;
+            margin-bottom: 15px;
+            border-right: 3px solid #00ff41;
+            padding-right: 12px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            background: #111;
+            border: 1px solid #00ff4133;
+            border-radius: 12px;
+            color: #00ff41;
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #00ff41;
+            box-shadow: 0 0 10px #00ff41;
+        }
+
+        button {
+            background: linear-gradient(45deg, #00cc33, #009922);
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: scale(0.98);
+            box-shadow: 0 0 15px #00ff41;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+        }
+
+        .btn-outline:hover {
+            background: #00ff41;
+            color: #000;
+        }
+
+        .grid-2, .grid-3 {
+            display: grid;
+            gap: 20px;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+
+        .profile-header {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #0a0f0a, #050805);
+            border-radius: 20px;
+        }
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid #00ff41;
+            margin: 0 auto 10px;
+            background: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .cover {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(90deg, #00ff4133, #00992233);
+            border-radius: 15px;
+            margin-bottom: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin: 5px;
+        }
+
+        .online { background: #00ff41; color: #000; }
+        .busy { background: #ff3300; color: #fff; }
+        .offline { background: #555; color: #fff; }
+        .hidden { background: #333; color: #aaa; }
+
+        .message-bubble {
+            background: #111;
+            border-radius: 15px;
+            padding: 10px 15px;
+            margin: 8px 0;
+            border-right: 3px solid #00ff41;
+        }
+
+        .chat-area {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #050805;
+            border-radius: 15px;
+        }
+
+        .friend-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #00ff4133;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: #0a0f0a;
+            border: 2px solid #00ff41;
+            border-radius: 25px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .code-icon {
+            font-family: monospace;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <div class="logo">
+        <div class="logo-icon">🎭</div>
+        <div class="logo-text">المبرمج المجهول | Anonymous Chat</div>
+        <div class="code-icon">&lt;/&gt;</div>
+    </div>
+    <div class="nav-links">
+        <button class="nav-btn active" onclick="showSection('profile')">👤 ملفي</button>
+        <button class="nav-btn" onclick="showSection('friends')">🤝 الأصدقاء</button>
+        <button class="nav-btn" onclick="showSection('chats')">💬 المحادثات</button>
+        <button class="nav-btn" onclick="showSection('groups')">👥 المجموعات</button>
+        <button class="nav-btn" onclick="showSection('ai')">🤖 الذكاء الاصطناعي</button>
+        <button class="nav-btn" onclick="showSection('vault')">🔒 الخزنة</button>
+    </div>
+</div>
+
+<div class="container">
+    <!-- شعار نصي -->
+    <div style="text-align: center; margin-bottom: 20px;">
+        <p style="color: #00ff41; font-size: 1.2rem;">🔐 تواصل بأمان... بعيداً عن أعين المتطفلين</p>
+        <p style="color: #88ff88;">قناع مجهول + رمز برمجي &lt;/&gt;</p>
+    </div>
+
+    <!-- قسم التسجيل -->
+    <div id="authSection" class="card" style="text-align: center;">
+        <h3>🔐 نظام التسجيل</h3>
+        <button onclick="registerWithGoogle()">🌐 تسجيل عبر Google</button>
+        <button onclick="showPhoneModal()">📱 رقم الهاتف + OTP</button>
+        <button onclick="registerWithEmail()">✉️ البريد الإلكتروني</button>
+        <div id="authStatus" style="margin-top: 10px; color: #ffaa00;"></div>
+    </div>
+
+    <!-- أقسام رئيسية -->
+    <div id="profileSection" class="section" style="display: none;">
+        <div class="card profile-header">
+            <div class="cover"></div>
+            <div class="avatar" id="profileAvatar">🎭</div>
+            <h2 id="profileName">المجهول</h2>
+            <p id="profileID">@Anonymous_5847</p>
+            <p id="profileBio">مبرمج مجهول | عاشق للأمان الرقمي</p>
+            <div>
+                <span class="status-badge online" id="profileStatus">متصل الآن</span>
+            </div>
+            <p>📅 تاريخ الانضمام: <span id="joinDate">2026-01-15</span></p>
+            <p>👥 عدد الأصدقاء: <span id="friendsCount">0</span></p>
+            <div style="margin-top: 15px;">
+                <select id="statusSelect" onchange="updateStatus(this.value)">
+                    <option value="online">متصل الآن</option>
+                    <option value="busy">مشغول</option>
+                    <option value="offline">غير متصل</option>
+                    <option value="hidden">مختفي</option>
+                </select>
+                <button onclick="editProfile()">✏️ تعديل الملف</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3>🔒 المصادقة الثنائية 2FA</h3>
+            <button onclick="enable2FA()">تفعيل المصادقة الثنائية</button>
+            <div id="2faStatus"></div>
+        </div>
+    </div>
+
+    <div id="friendsSection" class="section" style="display: none;">
+        <div class="card">
+            <h3>🔍 البحث عن أصدقاء</h3>
+            <input type="text" id="searchFriend" placeholder="بحث بواسطة ID أو الاسم">
+            <button onclick="searchFriends()">بحث</button>
+            <div id="searchResults"></div>
+        </div>
+        <div class="card">
+            <h3>📨 طلبات الصداقة</h3>
+            <div id="friendRequests">لا توجد طلبات</div>
+        </div>
+        <div class="card">
+            <h3>👥 قائمة الأصدقاء</h3>
+            <div id="friendsList"></div>
+        </div>
+    </div>
+
+    <div id="chatsSection" class="section" style="display: none;">
+        <div class="grid-2">
+            <div class="card">
+                <h3>💬 المحادثات</h3>
+                <div id="conversationsList">
+                    <div class="friend-item" onclick="loadChat('@Anonymous_001')">
+                        <span>👤 @Anonymous_001</span>
+                        <span>آخر رسالة: مرحباً</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>📝 منطقة الدردشة</h3>
+                <div id="chatMessages" class="chat-area">
+                    <div class="message-bubble">📨 اختر محادثة لتبدأ</div>
+                </div>
+                <input type="text" id="messageInput" placeholder="اكتب رسالة...">
+                <div>
+                    <button onclick="sendMessage()">📤 إرسال</button>
+                    <button onclick="sendSecretMessage()">🔒 رسالة سرية (تختفي)</button>
+                    <button onclick="sendFile()">📎 ملف</button>
+                </div>
+                <div style="margin-top: 10px;">
+                    <button onclick="deleteForBoth()">🗑️ حذف للطرفين</button>
+                    <button onclick="editMessage()">✏️ تعديل</button>
+                    <button onclick="pinMessage()">📌 تثبيت</button>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <h3>🎙️ المكالمات</h3>
+            <button onclick="startAudioCall()">🎤 مكالمة صوتية</button>
+            <button onclick="startVideoCall()">📹 مكالمة فيديو</button>
+            <button onclick="startGroupCall()">👥 مكالمة جماعية</button>
+        </div>
+    </div>
+
+    <div id="groupsSection" class="section" style="display: none;">
+        <div class="card">
+            <h3>👥 إنشاء مجموعة</h3>
+            <input type="text" id="groupName" placeholder="اسم المجموعة">
+            <button onclick="createGroup()">إنشاء مجموعة (حتى 500 عضو)</button>
+        </div>
+        <div class="card">
+            <h3>📢 القنوات</h3>
+            <button onclick="createChannel('public')">🔓 إنشاء قناة عامة</button>
+            <button onclick="createChannel('private')">🔒 إنشاء قناة خاصة</button>
+            <div id="channelsList">
+                <p>📡 قناة الأمن السيبراني</p>
+                <p>💻 قناة البرمجة</p>
+                <p>📰 قناة الأخبار التقنية</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="aiSection" class="section" style="display: none;">
+        <div class="card">
+            <h3>🤖 مساعد الذكاء الاصطناعي</h3>
+            <textarea id="aiPrompt" rows="3" placeholder="اسأل عن البرمجة، الأمن السيبراني، الترجمة، أو كتابة أكواد..."></textarea>
+            <button onclick="askAI()">🔮 اسأل المساعد</button>
+            <div id="aiResponse" class="chat-area" style="margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <div id="vaultSection" class="section" style="display: none;">
+        <div class="card">
+            <h3>🔒 Secure Vault - الخزنة الخاصة</h3>
+            <button onclick="unlockVault()">🔐 فتح الخزنة (بصمة/رمز)</button>
+            <div id="vaultContent" style="display: none;">
+                <button onclick="uploadToVault('image')">📸 رفع صورة</button>
+                <button onclick="uploadToVault('video')">🎥 رفع فيديو</button>
+                <button onclick="uploadToVault('file')">📁 رفع ملف</button>
+                <div id="vaultItems"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- مودال تسجيل رقم الهاتف -->
+<div id="phoneModal" class="modal">
+    <div class="modal-content">
+        <h3>📱 تسجيل برقم الهاتف</h3>
+        <input type="tel" id="phoneNumber" placeholder="+1234567890">
+        <button onclick="sendOTP()">إرسال رمز OTP</button>
+        <input type="text" id="otpCode" placeholder="رمز التحقق">
+        <button onclick="verifyOTP()">تحقق</button>
+        <button onclick="closeModal()">إلغاء</button>
+    </div>
+</div>
+
+<script>
+    // === محاكاة قاعدة بيانات المستخدم ===
+    let currentUser = null;
+    let friends = [];
+    let friendRequests = [];
+    let messages = [];
+    let groups = [];
+    let channels = [];
+
+    // === نظام التسجيل ===
+    function registerWithGoogle() {
+        currentUser = {
+            name: "المجهول",
+            id: "@Anonymous_" + Math.floor(Math.random() * 10000),
+            bio: "مطور مجهول",
+            avatar: "🎭",
+            status: "online",
+            joinDate: new Date().toISOString().split('T')[0],
+            friends: 0
+        };
+        updateUIAfterLogin();
+        document.getElementById('authStatus').innerHTML = "✅ تم التسجيل عبر Google بنجاح!";
+    }
+
+    function registerWithEmail() {
+        let email = prompt("أدخل بريدك الإلكتروني:");
+        if(email) {
+            currentUser = {
+                name: "مستخدم البريد",
+                id: "@" + email.split('@')[0],
+                bio: "مرحباً أنا هنا",
+                avatar: "📧",
+                status: "online",
+                joinDate: new Date().toISOString().split('T')[0],
+                friends: 0
+            };
+            updateUIAfterLogin();
+            document.getElementById('authStatus').innerHTML = "✅ تم التسجيل بالبريد الإلكتروني!";
+        }
+    }
+
+    function showPhoneModal() {
+        document.getElementById('phoneModal').style.display = 'flex';
+    }
+
+    function sendOTP() {
+        alert("تم إرسال رمز OTP إلى رقم الهاتف: 123456 (محاكاة)");
+    }
+
+    function verifyOTP() {
+        let otp = document.getElementById('otpCode').value;
+        if(otp === "123456") {
+            currentUser = {
+                name: "مستخدم الهاتف",
+                id: "@PhoneUser_" + Math.floor(Math.random() * 1000),
+                bio: "متصل عبر الهاتف",
+                avatar: "📱",
+                status: "online",
+                joinDate: new Date().toISOString().split('T')[0],
+                friends: 0
+            };
+            updateUIAfterLogin();
+            closeModal();
+            document.getElementById('authStatus').innerHTML = "✅ تم التسجيل عبر الهاتف!";
+        } else {
+            alert("رمز OTP غير صحيح");
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('phoneModal').style.display = 'none';
+    }
+
+    function updateUIAfterLogin() {
+        document.getElementById('authSection').style.display = 'none';
+        document.getElementById('profileSection').style.display = 'block';
+        document.getElementById('profileName').innerText = currentUser.name;
+        document.getElementById('profileID').innerText = currentUser.id;
+        document.getElementById('profileBio').innerText = currentUser.bio;
+        document.getElementById('joinDate').innerText = currentUser.joinDate;
+        document.getElementById('friendsCount').innerText = currentUser.friends;
+        document.getElementById('profileAvatar').innerText = currentUser.avatar;
+        showSection('profile');
+    }
+
+    function showSection(section) {
+        const sections = ['profile', 'friends', 'chats', 'groups', 'ai', 'vault'];
+        sections.forEach(s => {
+            document.getElementById(s + 'Section').style.display = 'none';
+        });
+        document.getElementById(section + 'Section').style.display = 'block';
+        
+        // تحديث الأزرار النشطة
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        if(section === 'friends') loadFriends();
+        if(section === 'chats') loadChats();
+    }
+
+    function updateStatus(status) {
+        currentUser.status = status;
+        document.getElementById('profileStatus').className = `status-badge ${status}`;
+        let statusText = {online:'متصل الآن', busy:'مشغول', offline:'غير متصل', hidden:'مختفي'};
+        document.getElementById('profileStatus').innerText = statusText[status];
+    }
+
+    function editProfile() {
+        let newName = prompt("اسم جديد:", currentUser.name);
+        let newBio = prompt("نبذة جديدة:", currentUser.bio);
+        if(newName) currentUser.name = newName;
+        if(newBio) currentUser.bio = newBio;
+        updateUIAfterLogin();
+    }
+
+    function enable2FA() {
+        document.getElementById('2faStatus').innerHTML = "✅ تم تفعيل المصادقة الثنائية (محاكاة)";
+    }
+
+    function searchFriends() {
+        let query = document.getElementById('searchFriend').value;
+        document.getElementById('searchResults').innerHTML = `
+            <div class="friend-item">
+                <span>👤 @Anonymous_${Math.floor(Math.random()*1000)}</span>
+                <button onclick="sendFriendRequest('@test')">➕ إرسال طلب</button>
+            </div>
+        `;
+    }
+
+    function sendFriendRequest(id) {
+        friendRequests.push({from: currentUser.id, to: id});
+        alert("تم إرسال طلب صداقة");
+    }
+
+    function loadFriends() {
+        let html = '';
+        friends.forEach(f => {
+            html += `<div class="friend-item">👤 ${f.name} (${f.id}) <button onclick="blockUser('${f.id}')">🚫 حظر</button></div>`;
+        });
+        if(html === '') html = '<p>لا يوجد أصدقاء بعد</p>';
+        document.getElementById('friendsList').innerHTML = html;
+        document.getElementById('friendRequests').innerHTML = '<p>لا توجد طلبات حالياً</p>';
+    }
+
+    function blockUser(id) {
+        friends = friends.filter(f => f.id !== id);
+        alert(`تم حظر المستخدم ${id}`);
+        loadFriends();
+    }
+
+    function loadChats() {
+        document.getElementById('conversationsList').innerHTML = `
+            <div class="friend-item" onclick="loadChat('@Anonymous_001')">👤 @Anonymous_001</div>
+            <div class="friend-item" onclick="loadChat('@Hacker_X')">👤 @Hacker_X</div>
+        `;
+    }
+
+    function loadChat(userId) {
+        document.getElementById('chatMessages').innerHTML = `<div class="message-bubble">محادثة مع ${userId}</div><div class="message-bubble">مرحباً كيف الحال؟</div>`;
+    }
+
+    function sendMessage() {
+        let msg = document.getElementById('messageInput').value;
+        if(msg) {
+            let chatArea = document.getElementById('chatMessages');
+            chatArea.innerHTML += `<div class="message-bubble">🗣️ أنت: ${msg}</div>`;
+            document.getElementById('messageInput').value = '';
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+    }
+
+    function sendSecretMessage() {
+        let msg = prompt("رسالة سرية (تختفي تلقائياً):");
+        if(msg) {
+            alert("🔒 تم إرسال رسالة مشفرة End-to-End وستختفي بعد 10 ثوانٍ");
+            // محاكاة الاختفاء
+        }
+    }
+
+    function deleteForBoth() { alert("🗑️ تم حذف الرسالة للطرفين"); }
+    function editMessage() { alert("✏️ يمكن تعديل الرسالة"); }
+    function pinMessage() { alert("📌 تم تثبيت الرسالة"); }
+    function sendFile() { alert("📎 إرسال ملف (صور، فيديو، PDF، ZIP، مواقع)"); }
+    function startAudioCall() { alert("🎙️ جاري بدء مكالمة صوتية... (محاكاة)"); }
+    function startVideoCall() { alert("📹 جاري بدء مكالمة فيديو... (محاكاة)"); }
+    function startGroupCall() { alert("👥 مكالمة جماعية مع 5 أشخاص"); }
+
+    function createGroup() {
+        let name = document.getElementById('groupName').value;
+        if(name) {
+            groups.push({name: name, members: [currentUser.id], owner: currentUser.id});
+            alert(`✅ تم إنشاء مجموعة "${name}" بنجاح`);
+        }
+    }
+
+    function createChannel(type) {
+        let name = prompt(`اسم القناة (${type === 'public' ? 'عامة' : 'خاصة'}):`);
+        if(name) {
+            channels.push({name: name, type: type});
+            alert(`📢 تم إنشاء قناة ${name} بنجاح`);
+        }
+    }
+
+    // الذكاء الاصطناعي
+    function askAI() {
+        let prompt = document.getElementById('aiPrompt').value;
+        if(!prompt) return;
+        let response = "🤖 رد المساعد: ";
+        if(prompt.includes("كود") || prompt.includes("برمجة")) {
+            response += "هذا كود مثال: `console.log('Hello World')`\nيمكنني مساعدتك في بايثون، جافا سكربت، وغيرها.";
+        } else if(prompt.includes("اختراق") || prompt.includes("أمن")) {
+            response += "تشفير قوي، حماية الحسابات، فحص الثغرات. احرص على استخدام 2FA والمدير الآمن للكلمات.";
+        } else if(prompt.includes("ترجم")) {
+            response += "ترجمة: " + prompt.replace("ترجم", "") + " → Translated to English";
+        } else {
+            response += "أنا مساعدك في البرمجة، الأمن السيبراني، والترجمة. اسأل ما تريد!";
+        }
+        document.getElementById('aiResponse').innerHTML = `<div class="message-bubble">${response}</div>`;
+    }
+
+    function unlockVault() {
+        let password = prompt("أدخل رمز الخزنة (محاكاة):");
+        if(password === "1234") {
+            document.getElementById('vaultContent').style.display = 'block';
+            alert("🔓 تم فتح الخزنة بنجاح");
+        } else {
+            alert("رمز خاطئ");
+        }
+    }
+
+    function uploadToVault(type) {
+        alert(`📁 تم رفع ${type} إلى الخزنة الآمنة`);
+    }
+
+    // تحميل افتراضي
+    registerWithGoogle();
+</script>
+</body>
+</html>
